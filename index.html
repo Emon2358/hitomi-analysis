@@ -78,8 +78,10 @@
     </div>
 
     <script type="module">
-        // CDNからsnes-disassemblerライブラリをモジュールとしてインポート
-        import snesDisassembler from 'https://cdn.jsdelivr.net/npm/snes-disassembler@1.0.1/dist/index.min.js';
+        //【修正点】
+        // defaultエクスポートが無いため、ライブラリのすべてのエクスポートを 
+        // "snesDisassembler" という名前のオブジェクトにまとめてインポートします。
+        import * as snesDisassembler from 'https://cdn.jsdelivr.net/npm/snes-disassembler@1.0.1/dist/index.min.js';
 
         // HTML要素を取得
         const romFileInput = document.getElementById('romFile');
@@ -105,7 +107,7 @@
                     const romBuffer = event.target.result;
                     const romBytes = new Uint8Array(romBuffer);
                     
-                    // インポートした snesDisassembler を使用
+                    // これで snesDisassembler オブジェクト内の disassemble 関数を正しく呼び出せます
                     const disassembly = snesDisassembler.disassemble(romBytes, {});
                     
                     outputElement.textContent = disassembly;
