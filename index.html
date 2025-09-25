@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNES Disassembler Online</title>
+    <script src="https://cdn.jsdelivr.net/npm/snes-disassembler@1.0.1/dist/index.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #1a2a6c;
+            text-align: center;
+        }
+        .container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        input[type="file"] {
+            display: block;
+            margin-bottom: 15px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #output {
+            margin-top: 20px;
+            background-color: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap; /* テキストを折り返す */
+            word-wrap: break-word; /* 長い行を強制的に折り返す */
+            max-height: 500px;
+            overflow-y: auto; /* 縦スクロールを有効にする */
+            font-family: "Courier New", Courier, monospace;
+        }
+        .info {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>SNES Disassembler Online 🎮</h1>
+        <p>スーパーファミコンのROMファイル（.smc, .sfc）を選択して逆アセンブルします。</p>
+
+        <input type="file" id="romFile" accept=".smc, .sfc">
+
+        <button id="disassembleBtn">逆アセンブル実行</button>
+
+        <pre id="output">ここに逆アセンブル結果が表示されます...</pre>
+        
+        <p class="info">
+            処理はすべてブラウザ上で完結します。ファイルがサーバーにアップロードされることはありません。
+        </p>
+    </div>
+
+    <script>
+        // HTML要素を取得
+        const romFileInput = document.getElementById('romFile');
+        const disassembleBtn = document.getElementById('disassembleBtn');
+        const outputElement = document.getElementById('output');
+
+        // ボタンのクリックイベントを設定
+        disassembleBtn.addEventListener('click', () => {
+            const file = romFileInput.files[0];
+
+            if (!file) {
+                outputElement.textContent = 'エラー: ROMファイルが選択されていません。';
+                return;
+            }
+
+            // ボタンを無効化し、処理中であることを示す
+            disassembleBtn.disabled = true;
+            outputElement.textContent = '処理中...';
+
+            const reader = new FileReader();
+
+            // ファイル読み込みが完了したときの処理
+            reader.onload = (event) => {
+                try {
+                    const romBuffer = event.target.result; // ArrayBufferとして取得
+                    const romBytes = new Uint8Array(romBuffer); // バイト配列に変換
+
+                    // snes-disassemblerライブラリの関数を呼び出す
+                    // 第2引数でオプションを指定可能（ここではデフォルト）
+                    const disassembly = snesDisassembler.disassemble(romBytes, {});
+
+                    // 結果を表示
+                    outputElement.textContent = disassembly;
+
+                } catch (error) {
+                    outputElement.textContent = `エラーが発生しました:\n${error.message}`;
+                    console.error(error);
+                } finally {
+                    // ボタンを再度有効化
+                    disassembleBtn.disabled = false;
+                }
+            };
+
+            // ファイル読み込みでエラーが発生したときの処理
+            reader.onerror = () => {
+                outputElement.textContent = 'ファイル読み込み中にエラーが発生しました。';
+                disassembleBtn.disabled = false;
+            };
+
+            // ファイルをArrayBufferとして読み込む
+            reader.readAsArrayBuffer(file);
+        });
+    </script>
+
+</body>
+</html>
